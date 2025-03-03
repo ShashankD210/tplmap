@@ -4,12 +4,12 @@ import sys
 from utils.strings import chunkit, md5
 from utils import rand
 from utils.loggers import log
-import collections
+import collections.abc
 import re
 import itertools
 import base64
 import datetime
-import collections
+import collections.abc
 import threading
 import time
 import utils.config
@@ -18,8 +18,8 @@ def _recursive_update(d, u):
     # Update value of a nested dictionary of varying depth
 
     for k, v in u.items():
-        if isinstance(d, collections.Mapping):
-            if isinstance(v, collections.Mapping):
+        if isinstance(d, collections.abc.Mapping):
+            if isinstance(v, collections.abc.Mapping):
                 r = _recursive_update(d.get(k, {}), v)
                 d[k] = r
             else:
