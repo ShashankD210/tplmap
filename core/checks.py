@@ -22,7 +22,6 @@ from utils.loggers import log
 from core.clis import Shell, MultilineShell
 from core.tcpserver import TcpServer
 import time
-import telnetlib
 import sys
 
 if sys.version_info.major > 2 :
@@ -53,6 +52,16 @@ plugins = [
     Ruby,
     Ejs
 ]
+
+def _interact_with_telnet(hostname, port, timeout = 5):
+    try:
+        from telnetlib import Telnet
+    except ImportError:
+        log.error("The --bind-shell option requires telnetlib. On Python 3.13 or newer, install standard-telnetlib.")
+        return False
+
+    Telnet(hostname, port, timeout = timeout).interact()
+    return True
 
 def _print_injection_summary(channel):
 
@@ -285,11 +294,11 @@ def check_template_injection(channel):
 
                 try:
 
-                    telnetlib.Telnet(urlparsed.hostname, bind_shell_port, timeout = 5).interact()
+                    if _interact_with_telnet(urlparsed.hostname, bind_shell_port):
 
-                    # If telnetlib does not rise an exception, we can assume that
-                    # ended correctly and return from `run()`
-                    return
+                        # If telnetlib does not rise an exception, we can assume that
+                        # ended correctly and return from `run()`
+                        return
                 except Exception as e:
                     log.debug(
                         "Error connecting to %s:%i %s" % (
